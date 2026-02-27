@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freelance Hourly Rate Calculator - What Should You Actually Charge?</title>
+    <meta name="description" content="Free calculator that shows freelancers what hourly rate to charge based on expenses, taxes, and desired income. No signup required.">
+    <meta name="keywords" content="freelance rate calculator, hourly rate calculator, freelancer pricing, self employment tax calculator">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
+        h1 { font-size: 1.8rem; margin-bottom: 10px; color: #1a1a1a; }
+        .subtitle { color: #666; margin-bottom: 30px; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 500; margin-bottom: 5px; }
+        input { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #ddd; border-radius: 8px; }
+        input:focus { outline: none; border-color: #2563eb; }
+        button { width: 100%; padding: 15px; font-size: 18px; font-weight: 600; color: white; background: #2563eb; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; }
+        button:hover { background: #1d4ed8; }
+        .result { margin-top: 30px; padding: 25px; background: #f0f9ff; border-radius: 12px; text-align: center; display: none; }
+        .rate { font-size: 3rem; font-weight: 700; color: #2563eb; }
+        .rate-label { color: #666; margin-top: 5px; }
+        .breakdown { margin-top: 20px; text-align: left; font-size: 0.9rem; }
+        .breakdown div { padding: 8px 0; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; }
+        .pro-cta { margin-top: 30px; padding: 20px; background: #fef3c7; border-radius: 8px; text-align: center; }
+        .pro-cta a { color: #92400e; font-weight: 600; }
+        footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; font-size: 0.85rem; color: #888; }
+    </style>
+</head>
+<body>
+    <h1>Freelance Hourly Rate Calculator</h1>
+    <p class="subtitle">Find out what you should actually charge based on your real costs</p>
+    
+    <div class="input-group">
+        <label for="income">Desired Annual Take-Home Pay ($)</label>
+        <input type="number" id="income" value="80000" min="0">
+    </div>
+    
+    <div class="input-group">
+        <label for="expenses">Annual Business Expenses ($)</label>
+        <input type="number" id="expenses" value="5000" min="0">
+    </div>
+    
+    <div class="input-group">
+        <label for="health">Annual Health Insurance ($)</label>
+        <input type="number" id="health" value="8000" min="0">
+    </div>
+    
+    <div class="input-group">
+        <label for="vacation">Vacation + Sick Days Per Year</label>
+        <input type="number" id="vacation" value="20" min="0" max="365">
+    </div>
+    
+    <div class="input-group">
+        <label for="billable">% of Time That's Billable</label>
+        <input type="number" id="billable" value="60" min="1" max="100">
+    </div>
+    
+    <button onclick="calculate()">Calculate My Rate</button>
+    
+    <div class="result" id="result">
+        <div class="rate">$<span id="hourlyRate">0</span>/hr</div>
+        <div class="rate-label">Your minimum hourly rate</div>
+        <div class="breakdown">
+            <div><span>Desired take-home:</span><span id="r-income">$0</span></div>
+            <div><span>Self-employment tax (15.3%):</span><span id="r-setax">$0</span></div>
+            <div><span>Estimated income tax (~22%):</span><span id="r-itax">$0</span></div>
+            <div><span>Health insurance:</span><span id="r-health">$0</span></div>
+            <div><span>Business expenses:</span><span id="r-expenses">$0</span></div>
+            <div><span><strong>Total needed:</strong></span><span id="r-total"><strong>$0</strong></span></div>
+            <div><span>Billable hours/year:</span><span id="r-hours">0</span></div>
+        </div>
+        <div class="pro-cta">
+            <strong>Want to save scenarios & export PDF?</strong><br>
+            <a href="https://hourly-rate-calculator.tp-business.workers.dev" target="_blank">Get Pro Features → $19 one-time</a>
+        </div>
+    </div>
+    
+    <footer>
+        <p>This calculator helps freelancers determine their minimum viable hourly rate by accounting for taxes, expenses, and non-billable time that most people forget.</p>
+    </footer>
+
+    <script>
+        function calculate() {
+            const income = parseFloat(document.getElementById('income').value) || 0;
+            const expenses = parseFloat(document.getElementById('expenses').value) || 0;
+            const health = parseFloat(document.getElementById('health').value) || 0;
+            const vacation = parseFloat(document.getElementById('vacation').value) || 0;
+            const billablePct = parseFloat(document.getElementById('billable').value) || 60;
+            
+            const seTax = income * 0.153;
+            const incomeTax = income * 0.22;
+            const totalNeeded = income + seTax + incomeTax + health + expenses;
+            
+            const workDays = 260 - vacation;
+            const totalHours = workDays * 8;
+            const billableHours = totalHours * (billablePct / 100);
+            
+            const hourlyRate = Math.ceil(totalNeeded / billableHours);
+            
+            document.getElementById('hourlyRate').textContent = hourlyRate;
+            document.getElementById('r-income').textContent = '$' + income.toLocaleString();
+            document.getElementById('r-setax').textContent = '$' + Math.round(seTax).toLocaleString();
+            document.getElementById('r-itax').textContent = '$' + Math.round(incomeTax).toLocaleString();
+            document.getElementById('r-health').textContent = '$' + health.toLocaleString();
+            document.getElementById('r-expenses').textContent = '$' + expenses.toLocaleString();
+            document.getElementById('r-total').innerHTML = '<strong>$' + Math.round(totalNeeded).toLocaleString() + '</strong>';
+            document.getElementById('r-hours').textContent = Math.round(billableHours).toLocaleString();
+            
+            document.getElementById('result').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
